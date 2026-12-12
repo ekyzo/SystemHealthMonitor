@@ -1,0 +1,2901 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>System Health Monitor</title>
+
+    <link rel="stylesheet" href="/static/css/style.css?v=20261210-3" />
+    <link rel="icon" type="image/x-icon" href="/static/assets/favicon.ico" />
+  </head>
+
+  <body>
+    <div class="app-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <h2>SYS<span>MON</span></h2>
+          <p>System Health Monitor</p>
+        </div>
+
+        <nav class="navigation" aria-label="Primary navigation">
+          <a
+            href="#"
+            class="nav-item active"
+            data-page="dashboard"
+            aria-current="page"
+          >
+            Dashboard
+          </a>
+
+          <div class="nav-group">
+            <h3 class="nav-group-title">Monitoring</h3>
+            <a href="#" class="nav-item" data-page="processes">Processes</a>
+            <a href="#" class="nav-item" data-page="network">Network</a>
+            <a href="#" class="nav-item" data-page="disk">Disk Monitoring</a>
+            <a href="#" class="nav-item" data-page="hardware">
+              Hardware Monitoring
+            </a>
+          </div>
+
+          <div class="nav-group">
+            <h3 class="nav-group-title">System</h3>
+            <a href="#" class="nav-item" data-page="services">
+              Windows Services
+            </a>
+            <a href="#" class="nav-item" data-page="startup">Startup Apps</a>
+            <a href="#" class="nav-item" data-page="events">Event Viewer</a>
+          </div>
+
+          <div class="nav-group">
+            <h3 class="nav-group-title">Insights</h3>
+            <a href="#" class="nav-item" data-page="diagnostics">
+              Health Diagnostics
+            </a>
+            <a href="#" class="nav-item" data-page="database"> Database </a>
+            <a href="#" class="nav-item" data-page="history">
+              Historical Performance
+            </a>
+            <a href="#" class="nav-item" data-page="alerts">System Alerts</a>
+            <a href="#" class="nav-item" data-page="reports"> Reports </a>
+          </div>
+
+          <div class="nav-group">
+            <h3 class="nav-group-title">Preferences</h3>
+            <a href="#" class="nav-item" data-page="settings">Settings</a>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-indicator"></span>
+          Local Monitoring Active
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>System Overview</h1>
+            <p>Monitor your computer's performance</p>
+          </div>
+
+          <div class="system-status">
+            <span class="status-indicator"></span>
+            System Online
+          </div>
+
+          <div class="monitoring-status">
+            <span id="connection-indicator" class="status-dot"></span>
+            <span id="connection-status" role="status" aria-live="polite">
+              Connecting...
+            </span>
+          </div>
+
+          <div class="dashboard-actions">
+            <span id="last-updated">Not updated yet</span>
+
+            <button type="button" id="monitoring-toggle" class="refresh-button">
+              Pause Monitoring
+            </button>
+
+            <button type="button" id="refresh-button" class="refresh-button">
+              ↻ Refresh
+            </button>
+
+            <div class="notification-wrapper">
+              <button
+                id="notification-bell"
+                class="notification-bell"
+                title="System Notifications"
+              >
+                <span>🔔</span>
+                <span id="notification-count" class="notification-count" hidden>
+                  0
+                </span>
+              </button>
+
+              <div
+                id="notification-dropdown"
+                class="notification-dropdown"
+                hidden
+              >
+                <div class="notification-header">
+                  <h3>Notifications</h3>
+
+                  <button id="notification-mark-all">Mark all as read</button>
+                </div>
+
+                <!-- <div class="notification-settings">
+                  <div>
+                    <strong>Desktop Notifications</strong>
+                    <p id="desktop-notification-status">
+                      Notifications are disabled.
+                    </p>
+                  </div>
+
+                  <button id="notification-enable-desktop" type="button">
+                    Enable
+                  </button>
+                </div> -->
+
+                <div id="notification-list" class="notification-list">
+                  <div class="notification-empty">No new notifications.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section id="dashboard-page" class="page-section">
+          <!-- Metric Cards -->
+          <section class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <h3>CPU Usage</h3>
+                <span class="metric-icon">⚡</span>
+              </div>
+              <div class="metric-value" id="cpu-usage">--%</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="cpu-progress"></div>
+              </div>
+              <div class="metric-subtitle" id="cpu-details">
+                Loading processor information...
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <h3>Memory Usage</h3>
+                <span class="metric-icon">▤</span>
+              </div>
+              <div class="metric-value" id="memory-usage">--%</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="memory-progress"></div>
+              </div>
+              <div class="metric-subtitle" id="memory-details">
+                Loading memory information...
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <h3>Disk Usage</h3>
+                <span class="metric-icon">▣</span>
+              </div>
+              <div class="metric-value" id="disk-usage">--%</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="disk-progress"></div>
+              </div>
+              <div class="metric-subtitle" id="disk-details">
+                Loading disk information...
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <h3>Download Speed</h3>
+                <span class="metric-icon">↓</span>
+              </div>
+              <div class="metric-value" id="download-speed">--</div>
+              <div class="metric-subtitle">Network download</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <h3>Upload Speed</h3>
+                <span class="metric-icon">↑</span>
+              </div>
+              <div class="metric-value" id="upload-speed">--</div>
+              <div class="metric-subtitle">Network upload</div>
+            </div>
+          </section>
+
+          <!-- Charts Section -->
+          <section class="charts-section">
+            <div class="charts-header">
+              <h2>Performance History</h2>
+
+              <div class="chart-range-controls">
+                <button class="range-button active" data-range="1">
+                  1 Min
+                </button>
+
+                <button class="range-button" data-range="5">5 Min</button>
+
+                <button class="range-button" data-range="15">15 Min</button>
+              </div>
+            </div>
+            <div class="charts-grid">
+              <div class="panel">
+                <h3>CPU Performance</h3>
+                <div class="chart-container">
+                  <canvas id="cpuChart"></canvas>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3>Memory Performance</h3>
+                <div class="chart-container">
+                  <canvas id="memoryChart"></canvas>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3>Network Traffic</h3>
+                <div class="chart-container">
+                  <canvas id="networkChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- System Information -->
+          <section class="panel system-info">
+            <h3>System Information</h3>
+
+            <div class="system-info-grid">
+              <div>
+                <span>Hostname</span>
+                <strong id="hostname">Loading...</strong>
+              </div>
+
+              <div>
+                <span>Operating System</span>
+                <strong id="operating-system">Loading...</strong>
+              </div>
+
+              <div>
+                <span>System Uptime</span>
+                <strong id="uptime">Loading...</strong>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Processes Page -->
+        <section id="processes-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Process Monitor</h2>
+              <p>Monitor running processes and resource consumption.</p>
+            </div>
+
+            <div class="process-count">
+              <span id="process-count">0</span>
+              <span>Processes</span>
+            </div>
+          </div>
+
+          <div class="resource-summary">
+            <div class="summary-card normal" data-resource-level="normal">
+              <span class="summary-label">Normal</span>
+              <span class="summary-value" id="normal-process-count">0</span>
+            </div>
+
+            <div class="summary-card high" data-resource-level="high">
+              <span class="summary-label">High</span>
+              <span class="summary-value" id="high-process-count">0</span>
+            </div>
+
+            <div class="summary-card critical" data-resource-level="critical">
+              <span class="summary-label">Critical</span>
+              <span class="summary-value" id="critical-process-count">0</span>
+            </div>
+          </div>
+
+          <div class="process-toolbar">
+            <input
+              type="text"
+              id="process-search"
+              placeholder="Search process name or PID..."
+              autocomplete="off"
+            />
+
+            <button type="button" id="process-refresh" class="refresh-button">
+              ↻ Refresh
+            </button>
+          </div>
+
+          <div class="panel process-panel">
+            <div class="table-wrapper">
+              <table class="process-table">
+                <thead>
+                  <tr>
+                    <th>
+                      <button class="sort-button" data-sort="name">
+                        Process Name ↕
+                      </button>
+                    </th>
+
+                    <th>
+                      <button class="sort-button" data-sort="pid">PID ↕</button>
+                    </th>
+
+                    <th>Status</th>
+
+                    <th>
+                      <button class="sort-button" data-sort="cpu_percent">
+                        CPU Usage ↕
+                      </button>
+                    </th>
+
+                    <th>
+                      <button class="sort-button" data-sort="memory_mb">
+                        Memory Usage ↕
+                      </button>
+                    </th>
+
+                    <th>Memory %</th>
+                  </tr>
+                </thead>
+
+                <tbody id="process-list">
+                  <tr>
+                    <td colspan="6">Loading processes...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="process-footer">
+              <span id="process-update-time">
+                Waiting for process data...
+              </span>
+            </div>
+          </div>
+
+          <!-- Process Network Activity -->
+          <div class="panel process-network-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Process Network Activity</h3>
+                <p>Monitor network connections used by running applications</p>
+              </div>
+
+              <button id="process-network-refresh" class="btn-secondary">
+                Refresh
+              </button>
+            </div>
+
+            <div class="process-network-toolbar">
+              <input
+                type="text"
+                id="process-network-search"
+                placeholder="Search application, PID or remote address..."
+              />
+
+              <span id="process-network-count">0 applications</span>
+            </div>
+
+            <div class="process-network-table-container">
+              <table class="process-network-table">
+                <thead>
+                  <tr>
+                    <th>Application</th>
+                    <th>PID</th>
+                    <th>Connections</th>
+                    <th>Status</th>
+                    <th>Remote Addresses</th>
+                  </tr>
+                </thead>
+
+                <tbody id="process-network-table-body">
+                  <tr>
+                    <td colspan="5" class="process-network-empty">
+                      Loading network activity...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p
+              id="process-network-last-updated"
+              class="process-network-updated"
+            >
+              Last updated: --
+            </p>
+          </div>
+
+          <!-- Recent Process Activity -->
+          <div class="panel activity-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Recent Process Activity</h3>
+                <p>Recently started and stopped processes</p>
+              </div>
+
+              <span id="activity-count" class="activity-count">0 Events</span>
+            </div>
+
+            <div class="activity-toolbar">
+              <div class="activity-filters">
+                <button class="activity-filter active" data-filter="all">
+                  All
+                </button>
+
+                <button class="activity-filter" data-filter="started">
+                  Started
+                </button>
+
+                <button class="activity-filter" data-filter="stopped">
+                  Stopped
+                </button>
+              </div>
+
+              <button
+                type="button"
+                id="clear-activity"
+                class="clear-activity-button"
+              >
+                Clear History
+              </button>
+            </div>
+
+            <div class="activity-list" id="process-activity-list">
+              <div class="activity-empty">
+                No process activity detected yet.
+              </div>
+            </div>
+          </div>
+
+          <div class="content-card process-history-section">
+            <div class="card-header">
+              <div>
+                <h2>Process Resource History</h2>
+                <p>Historical CPU and memory usage by application.</p>
+              </div>
+
+              <button id="process-history-refresh" class="secondary-button">
+                Refresh History
+              </button>
+            </div>
+
+            <div class="process-history-controls" aria-label="History filters">
+              <div class="form-group">
+                <label for="process-history-selector">Process</label>
+                <select
+                  id="process-history-selector"
+                  aria-label="Choose a process for resource history"
+                >
+                  <option value="">Select a process</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="process-history-range">Time Range</label>
+                <select
+                  id="process-history-range"
+                  aria-label="Choose a resource history time range"
+                >
+                  <option value="1">Last 1 hour</option>
+                  <option value="6">Last 6 hours</option>
+                  <option value="24" selected>Last 24 hours</option>
+                  <option value="168">Last 7 days</option>
+                  <option value="720">Last 30 days</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="process-history-summary" aria-label="Resource summary">
+              <div class="process-history-stat process-history-stat-cpu">
+                <span class="process-history-stat-label">Average CPU</span>
+                <strong id="process-history-avg-cpu">--%</strong>
+                <span class="process-history-stat-context"
+                  >Across selected period</span
+                >
+              </div>
+
+              <div class="process-history-stat process-history-stat-cpu">
+                <span class="process-history-stat-label">Peak CPU</span>
+                <strong id="process-history-max-cpu">--%</strong>
+                <span class="process-history-stat-context"
+                  >Highest recorded usage</span
+                >
+              </div>
+
+              <div class="process-history-stat process-history-stat-memory">
+                <span class="process-history-stat-label">Average Memory</span>
+                <strong id="process-history-avg-memory">-- MB</strong>
+                <span class="process-history-stat-context"
+                  >Across selected period</span
+                >
+              </div>
+
+              <div class="process-history-stat process-history-stat-memory">
+                <span class="process-history-stat-label">Peak Memory</span>
+                <strong id="process-history-max-memory">-- MB</strong>
+                <span class="process-history-stat-context"
+                  >Highest recorded usage</span
+                >
+              </div>
+            </div>
+
+            <p
+              id="process-history-message"
+              class="process-history-message"
+              aria-live="polite"
+            >
+              Loading process history...
+            </p>
+
+            <div
+              id="process-history-error"
+              class="process-history-error"
+              role="alert"
+            ></div>
+
+            <div class="process-history-chart-heading">
+              <div>
+                <h3>Resource trends</h3>
+                <p>CPU and memory usage over the selected time range.</p>
+              </div>
+            </div>
+
+            <div class="process-history-chart-grid">
+              <div class="process-history-chart-panel">
+                <h3>CPU Usage History</h3>
+                <div class="process-history-chart-container">
+                  <canvas id="process-history-cpu-chart"></canvas>
+                </div>
+              </div>
+
+              <div class="process-history-chart-panel">
+                <h3>Memory Usage History</h3>
+                <div class="process-history-chart-container">
+                  <canvas id="process-history-memory-chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Network Monitoring Page -->
+        <section id="network-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Network Monitoring</h2>
+              <p>Monitor network traffic and adapter information</p>
+            </div>
+          </div>
+
+          <!-- Network Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Download Speed</span>
+              </div>
+              <div class="metric-value" id="network-download-speed">0 Mbps</div>
+              <div class="metric-details">Incoming network traffic</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Upload Speed</span>
+              </div>
+              <div class="metric-value" id="network-upload-speed">0 Mbps</div>
+              <div class="metric-details">Outgoing network traffic</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Total Downloaded</span>
+              </div>
+              <div class="metric-value" id="network-total-downloaded">0 B</div>
+              <div class="metric-details">Since system startup</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Total Uploaded</span>
+              </div>
+              <div class="metric-value" id="network-total-uploaded">0 B</div>
+              <div class="metric-details">Since system startup</div>
+            </div>
+          </div>
+
+          <!-- Packet Statistics -->
+          <div class="metrics-grid network-packet-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Packets Received</span>
+              </div>
+              <div class="metric-value" id="network-packets-received">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Packets Sent</span>
+              </div>
+              <div class="metric-value" id="network-packets-sent">0</div>
+            </div>
+          </div>
+
+          <!-- Network Traffic History -->
+          <div class="panel network-history-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Network Traffic History</h3>
+                <p>Monitor download and upload speeds over time</p>
+              </div>
+
+              <div class="network-history-controls">
+                <select id="network-history-interface">
+                  <option value="all">All Interfaces</option>
+                </select>
+
+                <select id="network-history-range">
+                  <option value="1">Last 1 Minute</option>
+                  <option value="5">Last 5 Minutes</option>
+                  <option value="15">Last 15 Minutes</option>
+                </select>
+
+                <button id="network-history-export" class="btn-secondary">
+                  <i class="fas fa-download"></i>
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="network-history-chart">
+              <canvas id="network-history-chart"></canvas>
+            </div>
+
+            <div class="network-history-legend">
+              <span class="download-legend">Download</span>
+              <span class="upload-legend">Upload</span>
+            </div>
+          </div>
+
+          <!-- Network Usage Alerts -->
+          <div class="panel network-alerts-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Network Usage Alerts</h3>
+                <p>Get notified when network traffic exceeds your thresholds</p>
+              </div>
+
+              <label class="alert-toggle">
+                <input type="checkbox" id="network-alerts-enabled" checked />
+                <span>Enable Alerts</span>
+              </label>
+            </div>
+
+            <div class="network-alert-settings">
+              <div class="alert-setting">
+                <label for="network-download-threshold">
+                  Download Threshold (Mbps)
+                </label>
+                <input
+                  type="number"
+                  id="network-download-threshold"
+                  min="0.1"
+                  step="0.1"
+                  value="50"
+                />
+              </div>
+
+              <div class="alert-setting">
+                <label for="network-upload-threshold">
+                  Upload Threshold (Mbps)
+                </label>
+                <input
+                  type="number"
+                  id="network-upload-threshold"
+                  min="0.1"
+                  step="0.1"
+                  value="20"
+                />
+              </div>
+            </div>
+
+            <div id="network-alert-status" class="network-alert-status">
+              Alerts are enabled. Monitoring network traffic.
+            </div>
+
+            <div class="network-alert-history">
+              <div class="alert-history-header">
+                <h4>Recent Alerts</h4>
+                <button id="network-alert-clear" class="btn-secondary">
+                  Clear History
+                </button>
+              </div>
+
+              <div id="network-alert-list" class="network-alert-list">
+                <p class="empty-alert-message">No alerts recorded yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Network Usage Statistics -->
+          <div class="panel network-session-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Session Usage Statistics</h3>
+                <p>Network usage since monitoring session started</p>
+              </div>
+
+              <button type="button" id="network-session-reset">
+                Reset Session
+              </button>
+            </div>
+
+            <div class="network-session-info">
+              <span>Session Duration</span>
+              <strong id="network-session-duration">00:00:00</strong>
+            </div>
+
+            <div class="network-session-grid">
+              <div class="network-session-card">
+                <span>Total Downloaded</span>
+                <strong id="network-session-downloaded">0 B</strong>
+              </div>
+
+              <div class="network-session-card">
+                <span>Total Uploaded</span>
+                <strong id="network-session-uploaded">0 B</strong>
+              </div>
+
+              <div class="network-session-card">
+                <span>Average Download</span>
+                <strong id="network-average-download">0 Mbps</strong>
+              </div>
+
+              <div class="network-session-card">
+                <span>Average Upload</span>
+                <strong id="network-average-upload">0 Mbps</strong>
+              </div>
+
+              <div class="network-session-card">
+                <span>Peak Download</span>
+                <strong id="network-peak-download">0 Mbps</strong>
+              </div>
+
+              <div class="network-session-card">
+                <span>Peak Upload</span>
+                <strong id="network-peak-upload">0 Mbps</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Network Connectivity Diagnostics -->
+          <div class="panel network-diagnostics-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Connectivity Diagnostics</h3>
+                <p>Check DNS resolution and internet connectivity</p>
+              </div>
+
+              <button type="button" id="network-diagnostics-btn">
+                Run Test
+              </button>
+            </div>
+
+            <div class="network-diagnostics-grid">
+              <div class="network-diagnostic-card">
+                <span>DNS Resolution</span>
+                <strong id="network-dns-status">Not Tested</strong>
+              </div>
+
+              <div class="network-diagnostic-card">
+                <span>Internet Connection</span>
+                <strong id="network-internet-status">Not Tested</strong>
+              </div>
+
+              <div class="network-diagnostic-card">
+                <span>Connection Latency</span>
+                <strong id="network-latency">--</strong>
+              </div>
+            </div>
+
+            <p
+              id="network-diagnostics-error"
+              class="network-diagnostics-error"
+              hidden
+            ></p>
+          </div>
+
+          <!-- Network Connectivity History -->
+          <div class="panel network-connectivity-history-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Network Connectivity History</h3>
+                <p>Track connection latency and reliability over time</p>
+              </div>
+
+              <select id="network-connectivity-history-range">
+                <option value="1h">Last 1 Hour</option>
+                <option value="24h">Last 24 Hours</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+              </select>
+            </div>
+
+            <!-- Connectivity Summary -->
+            <div class="metrics-grid network-connectivity-summary">
+              <div class="metric-card">
+                <div class="metric-header">
+                  <span>Average Latency</span>
+                </div>
+                <div class="metric-value" id="network-history-average-latency">
+                  --
+                </div>
+                <div class="metric-details">Average TCP connection time</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-header">
+                  <span>Minimum Latency</span>
+                </div>
+                <div class="metric-value" id="network-history-min-latency">
+                  --
+                </div>
+                <div class="metric-details">Fastest connection</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-header">
+                  <span>Maximum Latency</span>
+                </div>
+                <div class="metric-value" id="network-history-max-latency">
+                  --
+                </div>
+                <div class="metric-details">Slowest connection</div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-header">
+                  <span>Connection Success Rate</span>
+                </div>
+                <div class="metric-value" id="network-history-success-rate">
+                  --
+                </div>
+                <div class="metric-details">Successful TCP attempts</div>
+              </div>
+            </div>
+
+            <!-- Connectivity Chart -->
+            <div class="network-connectivity-chart-container">
+              <div class="panel-header">
+                <div>
+                  <h4>Connection Latency</h4>
+                  <p>Average TCP connection time per diagnostic check</p>
+                </div>
+              </div>
+
+              <div class="network-connectivity-chart">
+                <canvas id="network-connectivity-history-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Additional Statistics -->
+            <div class="network-connectivity-details">
+              <div>
+                <span>Total Connectivity Checks</span>
+                <strong id="network-history-total-checks">0</strong>
+              </div>
+
+              <div>
+                <span>DNS Success Rate</span>
+                <strong id="network-history-dns-success">--</strong>
+              </div>
+
+              <div>
+                <span>Failed TCP Attempts</span>
+                <strong id="network-history-failed-attempts">0</strong>
+              </div>
+            </div>
+
+            <p id="network-connectivity-history-error" hidden></p>
+          </div>
+
+          <!-- Network Configuration -->
+          <div class="panel network-configuration-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Network Configuration</h3>
+                <p>Gateway, DNS servers and host information</p>
+              </div>
+
+              <button type="button" id="network-config-refresh">Refresh</button>
+            </div>
+
+            <div class="network-configuration-grid">
+              <div class="network-config-card">
+                <span>Hostname</span>
+                <strong id="network-hostname">--</strong>
+              </div>
+
+              <div class="network-config-card">
+                <span>Default Gateway</span>
+                <div id="network-gateway-list">Loading...</div>
+              </div>
+
+              <div class="network-config-card">
+                <span>DNS Servers</span>
+                <div id="network-dns-list">Loading...</div>
+              </div>
+            </div>
+
+            <p id="network-config-error" hidden></p>
+          </div>
+
+          <!-- Network Interfaces -->
+          <div class="panel network-interface-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Network Interfaces</h3>
+                <p>Available network adapters and their configurations</p>
+                <small id="network-last-updated">Last updated: --</small>
+              </div>
+
+              <div class="network-interface-controls">
+                <select id="network-interface-filter">
+                  <option value="all">All Adapters</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+
+                <button type="button" id="network-refresh-btn">Refresh</button>
+
+                <span id="network-interface-count" class="activity-count">
+                  0 Adapters
+                </span>
+              </div>
+            </div>
+
+            <div id="network-interface-list" class="network-interface-list">
+              <div class="activity-empty">Loading network interfaces...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Windows Services Page -->
+        <section id="services-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Windows Services</h2>
+              <p>Monitor and manage Windows background services</p>
+            </div>
+          </div>
+
+          <!-- Service Summary -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Total Services</span>
+                <h3 id="services-total">0</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Running</span>
+                <h3 id="services-running">0</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Stopped</span>
+                <h3 id="services-stopped">0</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Other States</span>
+                <h3 id="services-other">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Services Table -->
+          <div class="panel services-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Service Manager</h3>
+                <p>View service status and startup configuration</p>
+              </div>
+
+              <button id="services-refresh-btn" class="btn-secondary">
+                Refresh
+              </button>
+            </div>
+
+            <div class="services-toolbar">
+              <input
+                type="text"
+                id="services-search"
+                placeholder="Search service name..."
+              />
+
+              <select id="services-status-filter">
+                <option value="all">All Statuses</option>
+                <option value="running">Running</option>
+                <option value="stopped">Stopped</option>
+                <option value="other">Other</option>
+              </select>
+
+              <select id="services-startup-filter">
+                <option value="all">All Startup Types</option>
+                <option value="automatic">Automatic</option>
+                <option value="manual">Manual</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+
+            <div class="services-table-container">
+              <table class="services-table">
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Service Name</th>
+                    <th>Status</th>
+                    <th>Startup Type</th>
+                    <th>PID</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody id="services-table-body">
+                  <tr>
+                    <td colspan="6" class="services-empty">
+                      Open Windows Services to load service information.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="services-footer">
+              <span id="services-count">0 services</span>
+              <span id="services-last-updated">Last updated: --</span>
+            </div>
+          </div>
+
+          <!-- Service Details Drawer -->
+          <div
+            id="service-details-overlay"
+            class="service-details-overlay"
+            aria-hidden="true"
+          ></div>
+
+          <aside
+            id="service-details-drawer"
+            class="service-details-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="service-details-title"
+            aria-hidden="true"
+          >
+            <div class="service-details-header">
+              <div>
+                <h3 id="service-details-title">Service Details</h3>
+                <p>Detailed information about the selected service</p>
+              </div>
+
+              <button
+                type="button"
+                id="service-details-close"
+                class="service-details-close"
+                aria-label="Close service details"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div id="service-details-content" class="service-details-content">
+              <p class="services-empty">No service selected.</p>
+            </div>
+          </aside>
+
+          <div id="services-message" class="services-message" hidden></div>
+
+          <div class="content-card service-failure-section">
+            <div class="card-header">
+              <div>
+                <h2>Service Failure History</h2>
+                <p>
+                  Track Windows service state changes, unexpected stops and
+                  recoveries.
+                </p>
+              </div>
+
+              <button
+                id="service-failure-refresh"
+                class="secondary-button"
+                type="button"
+              >
+                Refresh History
+              </button>
+            </div>
+
+            <div class="stats-grid service-failure-summary">
+              <div class="service-failure-stat">
+                <span class="service-failure-stat-label">Total events</span>
+                <strong id="service-failure-total">0</strong>
+                <span class="service-failure-stat-context"
+                  >Recorded changes</span
+                >
+              </div>
+
+              <div class="service-failure-stat service-failure-stat-stopped">
+                <span class="service-failure-stat-label">Stopped</span>
+                <strong id="service-failure-stopped">0</strong>
+                <span class="service-failure-stat-context"
+                  >Service interruptions</span
+                >
+              </div>
+
+              <div class="service-failure-stat service-failure-stat-recovered">
+                <span class="service-failure-stat-label">Recovered</span>
+                <strong id="service-failure-recovered">0</strong>
+                <span class="service-failure-stat-context"
+                  >Services restored</span
+                >
+              </div>
+            </div>
+
+            <div class="service-failure-controls">
+              <div class="form-group">
+                <label for="service-failure-filter">Event type</label>
+
+                <select
+                  id="service-failure-filter"
+                  aria-label="Filter by event type"
+                >
+                  <option value="all">All Events</option>
+                  <option value="STOPPED">Stopped</option>
+                  <option value="RECOVERED">Recovered</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="service-failure-search">Search service</label>
+
+                <input
+                  type="text"
+                  id="service-failure-search"
+                  placeholder="Search by service name..."
+                  aria-label="Search service failure history"
+                />
+              </div>
+            </div>
+
+            <div class="service-failure-table-header">
+              <div>
+                <h3>Recent service events</h3>
+                <p>Review state transitions and when they occurred.</p>
+              </div>
+              <span
+                id="service-failure-count"
+                class="service-failure-count"
+                aria-live="polite"
+              >
+                Showing 0 events
+              </span>
+            </div>
+
+            <div class="table-container service-failure-table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Event</th>
+                    <th>Previous Status</th>
+                    <th>Current Status</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+
+                <tbody id="service-failure-table-body">
+                  <tr>
+                    <td colspan="5">Loading service events...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              id="service-failure-error"
+              class="service-failure-error"
+              role="alert"
+              aria-live="assertive"
+            ></div>
+          </div>
+        </section>
+
+        <!-- Windows Event Viewer Page -->
+        <section id="events-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Windows Event Viewer</h2>
+              <p>Monitor application and system events, warnings and errors</p>
+            </div>
+          </div>
+
+          <!-- Event Summary -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Total Events</span>
+                <h3 id="events-total">0</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Errors</span>
+                <h3 id="events-errors">0</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Warnings</span>
+                <h3 id="events-warnings">0</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Information</span>
+                <h3 id="events-information">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Log Panel -->
+          <div class="panel events-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Event Logs</h3>
+                <p>Inspect recorded Windows events</p>
+              </div>
+
+              <button id="events-refresh-btn" class="btn-secondary">
+                Refresh
+              </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="events-toolbar">
+              <select id="events-log-filter">
+                <option value="Application">Application</option>
+                <option value="System">System</option>
+              </select>
+
+              <select id="events-type-filter">
+                <option value="all">All Event Types</option>
+                <option value="error">Errors</option>
+                <option value="warning">Warnings</option>
+                <option value="information">Information</option>
+              </select>
+
+              <select id="events-limit-filter">
+                <option value="50">Latest 50</option>
+                <option value="100" selected>Latest 100</option>
+                <option value="250">Latest 250</option>
+                <option value="500">Latest 500</option>
+              </select>
+
+              <input
+                type="text"
+                id="events-search"
+                placeholder="Search event ID, source or description..."
+              />
+            </div>
+
+            <!-- Event Table -->
+            <div class="events-table-container">
+              <table class="events-table">
+                <thead>
+                  <tr>
+                    <th>Level</th>
+                    <th>Event ID</th>
+                    <th>Source</th>
+                    <th>Date & Time</th>
+                    <th>Computer</th>
+                  </tr>
+                </thead>
+
+                <tbody id="events-table-body">
+                  <tr>
+                    <td colspan="6" class="events-empty">
+                      Select Event Viewer to load Windows events.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="events-footer">
+              <span id="events-count">0 events</span>
+              <span id="events-last-updated">Last updated: --</span>
+            </div>
+          </div>
+
+          <!-- Event Details Drawer -->
+          <div id="event-details-overlay" class="event-details-overlay"></div>
+
+          <aside id="event-details-drawer" class="event-details-drawer">
+            <div class="event-details-header">
+              <div>
+                <h3>Event Details</h3>
+                <p>Detailed information about the selected event</p>
+              </div>
+
+              <button
+                type="button"
+                id="event-details-close"
+                class="event-details-close"
+                aria-label="Close event details"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div id="event-details-content" class="event-details-content">
+              <p class="events-empty">No event selected.</p>
+            </div>
+          </aside>
+
+          <div id="events-message" class="events-message" hidden></div>
+        </section>
+
+        <!-- Disk Monitoring Page -->
+        <section id="disk-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Disk Monitoring</h2>
+              <p>
+                Monitor storage utilization, disk activity and read/write
+                performance
+              </p>
+            </div>
+
+            <button id="disk-refresh-btn" class="btn-secondary">Refresh</button>
+          </div>
+
+          <!-- Storage Summary -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Total Capacity</span>
+                <h3 id="disk-total-capacity">-- GB</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Used Storage</span>
+                <h3 id="disk-used-storage">-- GB</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Free Storage</span>
+                <h3 id="disk-free-storage">-- GB</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Storage Utilization</span>
+                <h3 id="disk-usage-percent">--%</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Disk I/O Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Read Speed</span>
+                <h3 id="disk-read-speed">0 MB/s</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Write Speed</span>
+                <h3 id="disk-write-speed">0 MB/s</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Total Data Read</span>
+                <h3 id="disk-total-read">0 GB</h3>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-info">
+                <span>Total Data Written</span>
+                <h3 id="disk-total-write">0 GB</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Disk I/O Chart -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Disk I/O Performance</h3>
+                <p>Real-time disk read and write activity</p>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <canvas id="disk-io-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Partition Overview -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Storage Partitions</h3>
+                <p>Storage capacity and utilization by partition</p>
+              </div>
+            </div>
+
+            <div id="disk-partitions-container" class="disk-partitions-grid">
+              <p class="events-empty">Loading disk partitions...</p>
+            </div>
+          </div>
+
+          <div id="disk-message" class="events-message" hidden></div>
+
+          <div class="content-card smart-disk-section">
+            <div class="card-header">
+              <div>
+                <h2>SMART Disk Health</h2>
+                <p>Physical drive health and reliability information.</p>
+              </div>
+
+              <button id="smart-disk-refresh" class="secondary-button">
+                Refresh
+              </button>
+            </div>
+
+            <div id="smart-disk-message" class="text-muted">
+              Loading physical disk information...
+            </div>
+
+            <div id="smart-disk-container" class="smart-disk-grid"></div>
+
+            <div id="smart-disk-error" class="error-message"></div>
+          </div>
+        </section>
+
+        <!-- Hardware Monitoring Page -->
+        <section id="hardware-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Hardware Monitoring</h2>
+              <p>
+                Inspect CPU, GPU, temperature and cooling hardware information
+              </p>
+            </div>
+
+            <button id="hardware-refresh-btn" class="btn-secondary">
+              Refresh
+            </button>
+          </div>
+
+          <!-- CPU Information -->
+          <div class="panel hardware-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Processor Information</h3>
+                <p>CPU specifications and utilization</p>
+              </div>
+            </div>
+
+            <div class="hardware-info-grid">
+              <div class="hardware-info-card">
+                <span>Processor</span>
+                <h3 id="hardware-cpu-name">--</h3>
+              </div>
+
+              <div class="hardware-info-card">
+                <span>Manufacturer</span>
+                <h3 id="hardware-cpu-manufacturer">--</h3>
+              </div>
+
+              <div class="hardware-info-card">
+                <span>Physical Cores</span>
+                <h3 id="hardware-cpu-cores">--</h3>
+              </div>
+
+              <div class="hardware-info-card">
+                <span>Logical Processors</span>
+                <h3 id="hardware-cpu-threads">--</h3>
+              </div>
+
+              <div class="hardware-info-card">
+                <span>Maximum Clock</span>
+                <h3 id="hardware-cpu-max-clock">--</h3>
+              </div>
+
+              <div class="hardware-info-card">
+                <span>Current Clock</span>
+                <h3 id="hardware-cpu-current-clock">--</h3>
+              </div>
+            </div>
+
+            <div class="hardware-usage-section">
+              <div class="hardware-usage-header">
+                <span>CPU Utilization</span>
+                <strong id="hardware-cpu-usage">0%</strong>
+              </div>
+
+              <div class="hardware-progress-track">
+                <div
+                  id="hardware-cpu-progress"
+                  class="hardware-progress-fill"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GPU Information -->
+          <div class="panel hardware-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Graphics Processors</h3>
+                <p>Detected graphics adapters and driver information</p>
+              </div>
+            </div>
+
+            <div id="hardware-gpu-container" class="hardware-info-grid">
+              <p class="events-empty">Loading graphics information...</p>
+            </div>
+          </div>
+
+          <!-- Temperature Monitoring -->
+          <div class="panel hardware-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Temperature Sensors</h3>
+                <p>Available hardware thermal sensor readings</p>
+              </div>
+            </div>
+
+            <div
+              id="hardware-temperature-container"
+              class="hardware-sensor-grid"
+            >
+              <p class="events-empty">Checking temperature sensors...</p>
+            </div>
+          </div>
+
+          <!-- Fan Monitoring -->
+          <div class="panel hardware-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Cooling System</h3>
+                <p>Available hardware fan information</p>
+              </div>
+            </div>
+
+            <div id="hardware-fan-container" class="hardware-sensor-grid">
+              <p class="events-empty">Checking cooling sensors...</p>
+            </div>
+          </div>
+
+          <div id="hardware-message" class="events-message" hidden></div>
+        </section>
+
+        <!-- Startup Applications Page -->
+        <section id="startup-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Startup Applications</h2>
+              <p>
+                Monitor applications configured to launch automatically with
+                Windows
+              </p>
+            </div>
+
+            <button id="startup-refresh-btn" class="btn btn-primary">
+              Refresh
+            </button>
+          </div>
+
+          <!-- Summary -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Total Applications</div>
+              <div class="metric-value" id="startup-total">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Registry Entries</div>
+              <div class="metric-value" id="startup-registry">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Startup Folder</div>
+              <div class="metric-value" id="startup-folder">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">All Users</div>
+              <div class="metric-value" id="startup-all-users">0</div>
+            </div>
+          </div>
+
+          <!-- Startup Applications -->
+          <div class="content-panel startup-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Startup Entries</h3>
+                <p>
+                  Applications and commands registered to launch during startup
+                </p>
+              </div>
+
+              <span id="startup-count" class="status-badge"> 0 entries </span>
+            </div>
+
+            <div class="startup-toolbar">
+              <input
+                type="text"
+                id="startup-search"
+                placeholder="Search application, command or location..."
+                aria-label="Search startup applications"
+              />
+
+              <select id="startup-source-filter" aria-label="Filter by source">
+                <option value="all">All Sources</option>
+                <option value="Registry">Registry</option>
+                <option value="Registry - RunOnce">Registry - RunOnce</option>
+                <option value="Startup Folder">Startup Folder</option>
+              </select>
+
+              <select
+                id="startup-scope-filter"
+                aria-label="Filter by user scope"
+              >
+                <option value="all">All Users</option>
+                <option value="Current User">Current User</option>
+                <option value="All Users">All Users</option>
+              </select>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Application</th>
+                    <th>Scope</th>
+                    <th>Source</th>
+                    <th>Command</th>
+                    <th>Location</th>
+                  </tr>
+                </thead>
+
+                <tbody id="startup-table-body">
+                  <tr>
+                    <td colspan="5" class="empty-state">
+                      Loading startup applications...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="startup-message" class="status-message"></div>
+          </div>
+        </section>
+
+        <!-- System Health Diagnostics Page -->
+        <section id="diagnostics-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>System Health Diagnostics</h2>
+              <p>
+                Evaluate system components and identify potential performance
+                issues
+              </p>
+            </div>
+
+            <button
+              id="diagnostics-refresh-btn"
+              class="btn btn-primary"
+              type="button"
+            >
+              Run Diagnostics
+            </button>
+          </div>
+
+          <!-- Overall Health -->
+          <div class="diagnostics-overview">
+            <div class="diagnostics-health-card">
+              <div class="diagnostics-health-label">
+                <span
+                  class="diagnostics-health-indicator"
+                  aria-hidden="true"
+                ></span>
+                Overall system health
+              </div>
+
+              <div
+                class="diagnostics-health-status"
+                id="diagnostics-overall-status"
+                role="status"
+                aria-live="polite"
+              >
+                Loading...
+              </div>
+
+              <p id="diagnostics-overall-description">
+                Running system health checks...
+              </p>
+            </div>
+
+            <div
+              class="diagnostics-summary-grid"
+              aria-label="Diagnostic check summary"
+            >
+              <div class="diagnostics-summary-card">
+                <span>Healthy</span>
+                <strong id="diagnostics-healthy-count">0</strong>
+              </div>
+
+              <div class="diagnostics-summary-card warning">
+                <span>Warnings</span>
+                <strong id="diagnostics-warning-count">0</strong>
+              </div>
+
+              <div class="diagnostics-summary-card critical">
+                <span>Critical</span>
+                <strong id="diagnostics-critical-count">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Component Checks -->
+          <div class="content-panel diagnostics-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Component Health Checks</h3>
+                <p>Current readings compared with configured thresholds</p>
+              </div>
+
+              <span
+                id="diagnostics-total-checks"
+                class="status-badge diagnostics-total-badge"
+                aria-live="polite"
+              >
+                0 checks
+              </span>
+            </div>
+
+            <div
+              id="diagnostics-checks-container"
+              class="diagnostics-checks-grid"
+            >
+              <div class="diagnostics-empty">Loading diagnostic results...</div>
+            </div>
+          </div>
+
+          <!-- Diagnostic Information -->
+          <div class="content-panel diagnostics-panel diagnostics-report-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Diagnostic Report</h3>
+                <p>Items that may need attention from the latest run</p>
+              </div>
+            </div>
+
+            <div
+              id="diagnostics-report-container"
+              class="diagnostics-report"
+              aria-live="polite"
+            >
+              <div class="diagnostics-empty">
+                No diagnostic report available.
+              </div>
+            </div>
+
+            <div class="diagnostics-footer">
+              <span>Last checked</span>
+              <strong id="diagnostics-last-checked">Not yet checked</strong>
+            </div>
+          </div>
+        </section>
+
+        <section id="database-page" class="page-section" hidden>
+          <div class="database-monitor-section">
+            <div class="section-header">
+              <div>
+                <h2>Database Monitoring</h2>
+                <p>SQLite storage, record counts and database integrity.</p>
+              </div>
+
+              <button id="database-refresh-button" class="secondary-button">
+                Refresh Statistics
+              </button>
+            </div>
+
+            <div class="database-summary-grid">
+              <div class="database-stat-card">
+                <span>Total Database Size</span>
+                <h3 id="database-total-size">--</h3>
+                <small>Database + WAL + SHM</small>
+              </div>
+
+              <div class="database-stat-card">
+                <span>Database File</span>
+                <h3 id="database-file-size">--</h3>
+                <small>Main SQLite file</small>
+              </div>
+
+              <div class="database-stat-card">
+                <span>Total Records</span>
+                <h3 id="database-total-records">--</h3>
+                <small>Across all monitored tables</small>
+              </div>
+
+              <div class="database-stat-card">
+                <span>Integrity Status</span>
+                <h3 id="database-integrity-status">Not Checked</h3>
+                <small id="database-integrity-message">
+                  Run an integrity check to verify the database.
+                </small>
+              </div>
+            </div>
+
+            <div class="database-details-grid">
+              <div class="database-panel">
+                <h3>Storage Breakdown</h3>
+
+                <div class="database-detail-row">
+                  <span>Database</span>
+                  <strong id="database-storage-main">--</strong>
+                </div>
+
+                <div class="database-detail-row">
+                  <span>WAL</span>
+                  <strong id="database-storage-wal">--</strong>
+                </div>
+
+                <div class="database-detail-row">
+                  <span>SHM</span>
+                  <strong id="database-storage-shm">--</strong>
+                </div>
+              </div>
+
+              <div class="database-panel">
+                <h3>Record Statistics</h3>
+
+                <div class="database-detail-row">
+                  <span>Metrics History</span>
+                  <strong id="database-records-metrics">--</strong>
+                </div>
+
+                <div class="database-detail-row">
+                  <span>Network Connectivity</span>
+                  <strong id="database-records-network">--</strong>
+                </div>
+
+                <div class="database-detail-row">
+                  <span>System Alerts</span>
+                  <strong id="database-records-alerts">--</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="content-card">
+              <div class="card-header">
+                <div>
+                  <h2>Storage Growth History</h2>
+                  <p>Track how your database storage changes over time.</p>
+                </div>
+
+                <select id="database-growth-range">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="365">Last 365 days</option>
+                </select>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Storage Growth</div>
+                  <div class="stat-value" id="database-growth-total">0 MB</div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-label">First Recorded Size</div>
+                  <div class="stat-value" id="database-growth-start">-- MB</div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-label">Latest Recorded Size</div>
+                  <div class="stat-value" id="database-growth-current">
+                    -- MB
+                  </div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-label">Snapshots</div>
+                  <div class="stat-value" id="database-growth-snapshots">0</div>
+                </div>
+              </div>
+
+              <div class="database-growth-chart-container">
+                <canvas id="database-growth-chart"></canvas>
+              </div>
+
+              <p
+                id="database-growth-empty"
+                class="database-growth-empty"
+                hidden
+              >
+                No storage history available for this period yet.
+              </p>
+
+              <div
+                id="database-growth-error"
+                class="error-message"
+                role="alert"
+                hidden
+              ></div>
+            </div>
+
+            <div class="database-actions">
+              <button id="database-integrity-button">
+                Run Full Integrity Check
+              </button>
+
+              <span
+                id="database-monitor-message"
+                role="status"
+                aria-live="polite"
+              ></span>
+            </div>
+
+            <div class="content-card">
+              <div class="card-header">
+                <div>
+                  <h2>Maintenance History</h2>
+                  <p>
+                    Recent database maintenance operations and execution
+                    results.
+                  </p>
+                </div>
+
+                <button
+                  id="database-maintenance-refresh"
+                  class="btn btn-primary"
+                >
+                  Refresh
+                </button>
+              </div>
+
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Operation</th>
+                      <th>Status</th>
+                      <th>Timestamp</th>
+                      <th>Duration</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="database-maintenance-table-body">
+                    <tr>
+                      <td colspan="5">Loading maintenance history...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="database-maintenance-footer">
+                <span id="database-maintenance-count"> Showing 0 records </span>
+              </div>
+
+              <div
+                id="database-maintenance-error"
+                class="error-message"
+                role="alert"
+                hidden
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Historical Performance Page -->
+        <section id="history-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Historical Performance</h2>
+              <p>
+                Analyze historical system resource usage and network activity.
+              </p>
+            </div>
+
+            <button id="history-refresh-btn" class="primary-btn">
+              Refresh History
+            </button>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="history-toolbar">
+            <div>
+              <label for="history-range">Time Range</label>
+              <select id="history-range">
+                <option value="1h">Last Hour</option>
+                <option value="24h">Last 24 Hours</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+              </select>
+            </div>
+
+            <span id="history-last-updated">Not loaded yet</span>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="metrics-grid history-summary-grid">
+            <div class="metric-card">
+              <div class="metric-label">Average CPU Usage</div>
+              <div class="metric-value" id="history-cpu-average">--</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Average Memory Usage</div>
+              <div class="metric-value" id="history-memory-average">--</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Average Disk Usage</div>
+              <div class="metric-value" id="history-disk-average">--</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Average Download</div>
+              <div class="metric-value" id="history-download-average">--</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Average Upload</div>
+              <div class="metric-value" id="history-upload-average">--</div>
+            </div>
+          </div>
+
+          <!-- Historical Charts -->
+          <div class="history-charts-grid">
+            <div class="history-chart-card">
+              <h3>CPU Usage History</h3>
+              <canvas id="history-cpu-chart"></canvas>
+            </div>
+
+            <div class="history-chart-card">
+              <h3>Memory Usage History</h3>
+              <canvas id="history-memory-chart"></canvas>
+            </div>
+
+            <div class="history-chart-card">
+              <h3>Disk Usage History</h3>
+              <canvas id="history-disk-chart"></canvas>
+            </div>
+
+            <div class="history-chart-card">
+              <h3>Network Download History</h3>
+              <canvas id="history-download-chart"></canvas>
+            </div>
+
+            <div class="history-chart-card">
+              <h3>Network Upload History</h3>
+              <canvas id="history-upload-chart"></canvas>
+            </div>
+          </div>
+
+          <div id="history-message" class="status-message"></div>
+        </section>
+
+        <!-- System Alerts Page -->
+        <section id="alerts-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>System Alerts</h2>
+              <p>Monitor, acknowledge and resolve system incidents.</p>
+            </div>
+
+            <button id="alerts-refresh-btn" class="primary-btn">
+              Refresh Alerts
+            </button>
+          </div>
+
+          <!-- Alert Summary -->
+          <div class="metrics-grid alert-summary-grid">
+            <div class="metric-card">
+              <div class="metric-label">Total Alerts</div>
+              <div class="metric-value" id="alerts-total">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Active Alerts</div>
+              <div class="metric-value" id="alerts-active">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Acknowledged</div>
+              <div class="metric-value" id="alerts-acknowledged">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Resolved</div>
+              <div class="metric-value" id="alerts-resolved">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Critical</div>
+              <div class="metric-value" id="alerts-critical">0</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Warnings</div>
+              <div class="metric-value" id="alerts-warning">0</div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="alerts-toolbar">
+            <div class="alerts-filter-group">
+              <label for="alerts-status-filter">Status</label>
+
+              <select id="alerts-status-filter">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="acknowledged">Acknowledged</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+
+            <div class="alerts-filter-group">
+              <label for="alerts-severity-filter">Severity</label>
+
+              <select id="alerts-severity-filter">
+                <option value="">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+              </select>
+            </div>
+
+            <div class="alerts-filter-group">
+              <label for="alerts-limit-filter">Records</label>
+
+              <select id="alerts-limit-filter">
+                <option value="50">50</option>
+                <option value="100" selected>100</option>
+                <option value="250">250</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Alert Table -->
+          <div class="alerts-panel">
+            <div class="alerts-panel-header">
+              <h3>Alert History</h3>
+              <span id="alerts-count">0 alerts</span>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Severity</th>
+                    <th>Source</th>
+                    <th>Title</th>
+                    <th>Metric</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody id="alerts-table-body">
+                  <tr>
+                    <td colspan="7">Loading alerts...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="alerts-message" class="status-message"></div>
+        </section>
+
+        <section id="reports-page" class="page-section" hidden>
+          <div class="page-header">
+            <div>
+              <h2>System Reports</h2>
+              <p>
+                Generate performance reports and export historical monitoring
+                data.
+              </p>
+            </div>
+          </div>
+
+          <!-- Report Generation -->
+          <div class="report-panel">
+            <div class="report-panel-header">
+              <div>
+                <h3>Generate Report</h3>
+                <p>
+                  Select a reporting period to generate a system health report.
+                </p>
+              </div>
+            </div>
+
+            <div class="report-controls">
+              <div class="report-field">
+                <label for="report-period">Reporting Period</label>
+
+                <select id="report-period">
+                  <option value="24">Last 24 Hours (Daily)</option>
+                  <option value="168">Last 7 Days (Weekly)</option>
+                  <option value="720">Last 30 Days (Monthly)</option>
+                </select>
+              </div>
+
+              <div class="report-actions">
+                <button id="report-preview-button" class="secondary-button">
+                  Generate Preview
+                </button>
+
+                <button id="report-download-button" class="primary-button">
+                  Download CSV
+                </button>
+              </div>
+            </div>
+
+            <div id="report-message" class="report-message" hidden></div>
+          </div>
+
+          <!-- Report Summary -->
+          <div id="report-preview-section" class="report-panel" hidden>
+            <div class="report-panel-header">
+              <div>
+                <h3>Report Summary</h3>
+                <p id="report-period-description">
+                  Generated report information.
+                </p>
+              </div>
+
+              <span id="report-generated-at"></span>
+            </div>
+
+            <div class="report-summary-grid">
+              <div class="report-summary-card">
+                <span>Reporting Period</span>
+                <strong id="report-period-value">--</strong>
+              </div>
+
+              <div class="report-summary-card">
+                <span>Total Historical Records</span>
+                <strong id="report-total-records">--</strong>
+              </div>
+
+              <div class="report-summary-card">
+                <span>Database Size</span>
+                <strong id="report-database-size">--</strong>
+              </div>
+            </div>
+
+            <h4>Historical Data Breakdown</h4>
+
+            <div class="report-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Data Source</th>
+                    <th>Records</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody id="report-breakdown-body">
+                  <tr>
+                    <td colspan="3">Generate a preview to see report data.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="report-panel scheduled-reports-panel">
+            <div class="report-panel-header">
+              <div>
+                <h2>Scheduled Report History</h2>
+                <p>Previously generated daily and weekly system reports.</p>
+              </div>
+
+              <button
+                id="scheduled-reports-refresh-button"
+                class="secondary-button"
+              >
+                Refresh
+              </button>
+            </div>
+
+            <div
+              id="scheduled-reports-message"
+              class="report-message"
+              hidden
+            ></div>
+
+            <div class="report-table-container">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Report</th>
+                    <th>Type</th>
+                    <th>Generated At</th>
+                    <th>File Size</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody id="scheduled-reports-body">
+                  <tr>
+                    <td colspan="5">Loading scheduled reports...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Page -->
+        <section id="settings-page" class="page-section" hidden>
+          <div class="page-heading">
+            <div>
+              <h2>Settings</h2>
+              <p>Manage monitoring preferences and application behavior.</p>
+            </div>
+          </div>
+
+          <!-- Notification Settings -->
+          <div class="settings-panel">
+            <div class="settings-panel-header">
+              <div>
+                <h3>Windows Notifications</h3>
+                <p>Configure which system alerts appear on your desktop.</p>
+              </div>
+              <span class="settings-badge">Notifications</span>
+            </div>
+
+            <div class="settings-option">
+              <div>
+                <h4>Enable Notifications</h4>
+                <p>Master switch for all Windows desktop notifications.</p>
+              </div>
+              <label class="settings-switch">
+                <input
+                  type="checkbox"
+                  id="notification-enabled"
+                  aria-label="Enable desktop notifications"
+                  checked
+                />
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-divider"></div>
+
+            <h4 class="settings-subheading">Alert Sources</h4>
+
+            <div class="settings-option">
+              <div>
+                <h4>CPU Usage</h4>
+                <p>Notify when CPU usage reaches warning or critical levels.</p>
+              </div>
+              <label class="settings-switch">
+                <input
+                  type="checkbox"
+                  id="notification-cpu"
+                  aria-label="Notify for CPU alerts"
+                  checked
+                />
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-option">
+              <div>
+                <h4>Memory Usage</h4>
+                <p>Notify when RAM usage reaches warning or critical levels.</p>
+              </div>
+              <label class="settings-switch">
+                <input
+                  type="checkbox"
+                  id="notification-memory"
+                  aria-label="Notify for memory alerts"
+                  checked
+                />
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-option">
+              <div>
+                <h4>Disk Usage</h4>
+                <p>
+                  Notify when disk usage reaches warning or critical levels.
+                </p>
+              </div>
+              <label class="settings-switch">
+                <input
+                  type="checkbox"
+                  id="notification-disk"
+                  aria-label="Notify for disk alerts"
+                  checked
+                />
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-divider"></div>
+
+            <h4 class="settings-subheading">Alert Severity</h4>
+
+            <div class="settings-option">
+              <div>
+                <h4>Warning Alerts</h4>
+                <p>
+                  Receive notifications when metrics exceed warning thresholds.
+                </p>
+              </div>
+              <label class="settings-switch">
+                <input
+                  type="checkbox"
+                  id="notification-warning"
+                  aria-label="Enable warning notifications"
+                  checked
+                />
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-option">
+              <div>
+                <h4>Critical Alerts</h4>
+                <p>
+                  Receive notifications when metrics reach critical thresholds.
+                </p>
+              </div>
+              <label class="settings-switch">
+                <input
+                  type="checkbox"
+                  id="notification-critical"
+                  aria-label="Enable critical notifications"
+                  checked
+                />
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-actions">
+              <span id="notification-settings-message"></span>
+
+              <div class="settings-action-buttons">
+                <button id="notification-test-btn" class="secondary-btn">
+                  Test Notification
+                </button>
+
+                <button id="notification-settings-save" class="primary-btn">
+                  Save Preferences
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <div class="settings-panel-header">
+              <div>
+                <h3>Scheduled System Reports</h3>
+                <p>
+                  Configure automatic daily and weekly CSV report generation.
+                </p>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-information">
+                <strong>Automatic Reports</strong>
+                <p>Enable or disable all scheduled report generation.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  id="report-schedule-enabled"
+                  aria-label="Enable automatic reports"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-information">
+                <strong>Daily Reports</strong>
+                <p>Generate a report covering the previous 24 hours.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  id="daily-report-enabled"
+                  aria-label="Enable daily reports"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-information">
+                <strong>Daily Generation Time</strong>
+                <p>Choose the hour for daily report generation.</p>
+              </div>
+
+              <select id="daily-report-hour" class="settings-select">
+                <option value="0">12:00 AM</option>
+                <option value="1">1:00 AM</option>
+                <option value="2">2:00 AM</option>
+                <option value="3">3:00 AM</option>
+                <option value="4">4:00 AM</option>
+                <option value="5">5:00 AM</option>
+                <option value="6">6:00 AM</option>
+                <option value="7">7:00 AM</option>
+                <option value="8">8:00 AM</option>
+                <option value="9">9:00 AM</option>
+                <option value="10">10:00 AM</option>
+                <option value="11">11:00 AM</option>
+                <option value="12">12:00 PM</option>
+                <option value="13">1:00 PM</option>
+                <option value="14">2:00 PM</option>
+                <option value="15">3:00 PM</option>
+                <option value="16">4:00 PM</option>
+                <option value="17">5:00 PM</option>
+                <option value="18">6:00 PM</option>
+                <option value="19">7:00 PM</option>
+                <option value="20">8:00 PM</option>
+                <option value="21">9:00 PM</option>
+                <option value="22">10:00 PM</option>
+                <option value="23">11:00 PM</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-information">
+                <strong>Weekly Reports</strong>
+                <p>Generate a report covering the previous seven days.</p>
+              </div>
+
+              <label class="setting-toggle">
+                <input
+                  type="checkbox"
+                  id="weekly-report-enabled"
+                  aria-label="Enable weekly reports"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-information">
+                <strong>Weekly Generation Day</strong>
+                <p>Choose the day for weekly report generation.</p>
+              </div>
+
+              <select id="weekly-report-day" class="settings-select">
+                <option value="0">Monday</option>
+                <option value="1">Tuesday</option>
+                <option value="2">Wednesday</option>
+                <option value="3">Thursday</option>
+                <option value="4">Friday</option>
+                <option value="5">Saturday</option>
+                <option value="6">Sunday</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-information">
+                <strong>Weekly Generation Time</strong>
+                <p>Choose the hour for weekly report generation.</p>
+              </div>
+
+              <select id="weekly-report-hour" class="settings-select">
+                <!-- Use the same 24 hour options as daily-report-hour -->
+              </select>
+            </div>
+
+            <div class="settings-actions">
+              <button id="save-report-settings" class="primary-button">
+                Save Report Settings
+              </button>
+            </div>
+
+            <div
+              id="report-settings-message"
+              class="settings-message"
+              hidden
+            ></div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-header">
+              <h2>System Configuration</h2>
+              <p>Configure monitoring thresholds and application behaviour.</p>
+            </div>
+
+            <div class="settings-group">
+              <h3>Alert Thresholds</h3>
+              <p>Set warning and critical limits for system resources.</p>
+
+              <div class="configuration-grid">
+                <div class="configuration-item">
+                  <label>CPU Warning (%)</label>
+                  <input
+                    type="number"
+                    id="config-cpu-warning"
+                    min="1"
+                    max="100"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>CPU Critical (%)</label>
+                  <input
+                    type="number"
+                    id="config-cpu-critical"
+                    min="1"
+                    max="100"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>Memory Warning (%)</label>
+                  <input
+                    type="number"
+                    id="config-memory-warning"
+                    min="1"
+                    max="100"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>Memory Critical (%)</label>
+                  <input
+                    type="number"
+                    id="config-memory-critical"
+                    min="1"
+                    max="100"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>Disk Warning (%)</label>
+                  <input
+                    type="number"
+                    id="config-disk-warning"
+                    min="1"
+                    max="100"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>Disk Critical (%)</label>
+                  <input
+                    type="number"
+                    id="config-disk-critical"
+                    min="1"
+                    max="100"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Monitoring</h3>
+
+              <div class="configuration-grid">
+                <div class="configuration-item">
+                  <label>Metrics Collection Interval (seconds)</label>
+                  <input
+                    type="number"
+                    id="config-collection-interval"
+                    min="1"
+                    max="300"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>Database Cleanup Interval (hours)</label>
+                  <input
+                    type="number"
+                    id="config-cleanup-interval"
+                    min="1"
+                    max="168"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Historical Data</h3>
+
+              <div class="configuration-item">
+                <label>History Retention (days)</label>
+                <input
+                  type="number"
+                  id="config-retention-days"
+                  min="1"
+                  max="365"
+                />
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Network Alerts</h3>
+
+              <label class="setting-toggle">
+                <input type="checkbox" id="config-network-enabled" />
+                Enable Network Alerts
+              </label>
+
+              <div class="configuration-grid">
+                <div class="configuration-item">
+                  <label>Download Threshold (Mbps)</label>
+                  <input
+                    type="number"
+                    id="config-download-threshold"
+                    min="0.1"
+                    step="0.1"
+                  />
+                </div>
+
+                <div class="configuration-item">
+                  <label>Upload Threshold (Mbps)</label>
+                  <input
+                    type="number"
+                    id="config-upload-threshold"
+                    min="0.1"
+                    step="0.1"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-actions">
+              <button id="configuration-save-btn" class="primary-btn">
+                Save Configuration
+              </button>
+
+              <button id="configuration-reset-btn" class="secondary-btn">
+                Reset Defaults
+              </button>
+
+              <span id="configuration-message"></span>
+            </div>
+          </div>
+        </section>
+
+        <div class="process-modal" id="process-modal" hidden>
+          <div class="process-modal-content">
+            <div class="process-modal-header">
+              <div>
+                <h2 id="detail-process-name">Process Details</h2>
+                <p id="detail-process-pid">PID: -</p>
+              </div>
+
+              <button
+                type="button"
+                id="close-process-modal"
+                class="modal-close"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div class="process-detail-grid">
+              <div class="detail-item">
+                <span>Status</span>
+                <strong id="detail-status">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>CPU Usage</span>
+                <strong id="detail-cpu">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Memory Usage</span>
+                <strong id="detail-memory">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Memory Percentage</span>
+                <strong id="detail-memory-percent">-</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Running Duration</span>
+                <strong id="detail-running-time">-</strong>
+              </div>
+            </div>
+
+            <div class="detail-path">
+              <span>Executable Path</span>
+              <p id="detail-executable-path">-</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/dashboard-core.js"></script>
+    <script src="/static/js/dashboard-table-pagination.js"></script>
+    <script src="/static/js/dashboard-processes.js"></script>
+    <script src="/static/js/dashboard-network.js"></script>
+    <script src="/static/js/dashboard-network-history.js"></script>
+    <script src="/static/js/dashboard-services.js?v=20261210-4"></script>
+    <script src="/static/js/dashboard-events.js"></script>
+    <script src="/static/js/dashboard-disk.js"></script>
+    <script src="/static/js/dashboard-hardware.js"></script>
+    <script src="/static/js/dashboard-startup.js"></script>
+    <script src="/static/js/dashboard-health.js"></script>
+    <script src="/static/js/dashboard-history.js"></script>
+    <script src="/static/js/dashboard-alerts.js"></script>
+    <script src="/static/js/dashboard-notifications.js"></script>
+    <script src="/static/js/dashboard-settings.js"></script>
+    <script src="/static/js/dashboard-configuration.js"></script>
+    <script src="/static/js/dashboard-runtime-config.js"></script>
+    <script src="/static/js/dashboard-database.js"></script>
+    <script src="/static/js/dashboard-database-growth.js"></script>
+    <script src="/static/js/dashboard-database-maintenance.js"></script>
+    <script src="/static/js/dashboard-smart-disk.js"></script>
+    <script src="/static/js/dashboard-process-history.js"></script>
+    <script src="/static/js/dashboard-service-failures.js"></script>
+    <script src="/static/js/dashboard-reports.js"></script>
+    <script src="/static/js/dashboard-report-settings.js"></script>
+    <script src="/static/js/dashboard-app.js?v=20261210-3"></script>
+  </body>
+</html>
