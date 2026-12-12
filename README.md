@@ -9,7 +9,6 @@ The application runs locally on the monitored Windows computer, allowing users t
 ## Features
 
 ### System Monitoring
-
 - CPU and memory utilization.
 - Disk capacity and storage utilization.
 - Network upload and download throughput.
@@ -19,7 +18,6 @@ The application runs locally on the monitored Windows computer, allowing users t
 - SMART disk health information where supported.
 
 ### Network Monitoring
-
 - Network interface statistics.
 - Network traffic monitoring.
 - TCP connectivity diagnostics.
@@ -28,7 +26,6 @@ The application runs locally on the monitored Windows computer, allowing users t
 - Network traffic history and CSV export.
 
 ### Windows Monitoring
-
 - Windows service monitoring.
 - Service status and details.
 - Service start and stop controls (subject to Windows permissions).
@@ -37,7 +34,6 @@ The application runs locally on the monitored Windows computer, allowing users t
 - Startup application monitoring.
 
 ### Health Diagnostics and Alerts
-
 - System health assessment.
 - Configurable CPU, memory, and disk thresholds.
 - Alert creation, acknowledgment, and resolution.
@@ -45,7 +41,6 @@ The application runs locally on the monitored Windows computer, allowing users t
 - Network connectivity alerts.
 
 ### Historical Monitoring
-
 - Historical CPU, memory, disk, and network metrics.
 - Configurable historical time ranges.
 - Performance charts and summaries.
@@ -53,7 +48,6 @@ The application runs locally on the monitored Windows computer, allowing users t
 - Automatic historical data retention.
 
 ### Database Management
-
 - SQLite database storage.
 - Database size monitoring.
 - Database growth history.
@@ -62,14 +56,12 @@ The application runs locally on the monitored Windows computer, allowing users t
 - Database maintenance history.
 
 ### Reports
-
 - Performance report preview.
 - CSV report generation and download.
 - Scheduled daily and weekly reports.
 - Automatic report retention and cleanup.
 
 ### Application Management
-
 - Centralized application configuration.
 - Configurable monitoring intervals.
 - Rotating application and error logs.
@@ -131,30 +123,31 @@ SQLite provides persistent storage for historical metrics, alerts, service event
 
 ## Project Structure
 
+```text
 SystemHealthMonitor/
-|
-|-- app/
-|   |-- database/
-|   |-- routes/
-|   |-- services/
-|   |-- settings.py
-|
-|-- frontend/
-|   |-- assets/
-|   |-- css/
-|   |-- js/
-|   |-- index.html
-|
-|-- data/
-|-- logs/
-|-- reports/
-|-- scripts/
-|
-|-- .gitignore
-|-- README.md
-|-- requirements.txt
-|-- main.py
-|-- run.py
+│
+├── app/
+│   ├── database/
+│   ├── routes/
+│   ├── services/
+│   └── settings.py
+│
+├── frontend/
+│   ├── css/
+│   ├── js/
+│   └── index.html
+│
+├── data/
+├── logs/
+├── reports/
+├── scripts/
+│
+├── requirements.txt
+├── main.py
+├── run.py
+├── README.md
+└── .gitignore
+```
 
 Runtime data, logs, and generated reports are stored separately from the application source code.
 
@@ -163,7 +156,7 @@ Runtime data, logs, and generated reports are stored separately from the applica
 ### Prerequisites
 
 - Windows 10 or Windows 11.
-- Python 3.13.15 (tested).
+- Python installed and available through the command line.
 - Git (optional, for cloning the repository).
 
 ### 1. Clone the repository
@@ -182,7 +175,7 @@ python -m venv .venv
 ### 3. Activate the virtual environment
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+python -m venv .venv
 ```
 
 ### 4. Install dependencies
@@ -262,6 +255,10 @@ The application is intended to monitor the Windows computer on which it is runni
 - Some monitoring capabilities are Windows-specific.
 - Chart.js is loaded through its external CDN, so charts require internet access unless the library is hosted locally.
 - System metrics represent the local machine running the application.
+
+## Screenshots
+
+Screenshots of the dashboard and monitoring pages will be added here.
 
 ## License
 
