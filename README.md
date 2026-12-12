@@ -162,7 +162,7 @@ Runtime data, logs, and generated reports are stored separately from the applica
 ### 1. Clone the repository
 
 ```powershell
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/ekyzo/SystemHealthMonitor.git
 cd SystemHealthMonitor
 ```
 
