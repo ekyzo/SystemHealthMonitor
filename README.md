@@ -156,7 +156,7 @@ Runtime data, logs, and generated reports are stored separately from the applica
 ### Prerequisites
 
 - Windows 10 or Windows 11.
-- Python installed and available through the command line.
+- Python 3.13.15 (tested).
 - Git (optional, for cloning the repository).
 
 ### 1. Clone the repository
@@ -255,10 +255,6 @@ The application is intended to monitor the Windows computer on which it is runni
 - Some monitoring capabilities are Windows-specific.
 - Chart.js is loaded through its external CDN, so charts require internet access unless the library is hosted locally.
 - System metrics represent the local machine running the application.
-
-## Screenshots
-
-Screenshots of the dashboard and monitoring pages will be added here.
 
 ## License
 
